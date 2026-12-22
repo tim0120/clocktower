@@ -6,9 +6,10 @@ import WidgetKit
 #endif
 
 @MainActor
-final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate, NSGestureRecognizerDelegate {
+final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
     private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
     private let iconAnimator = ClocktowerIconAnimator()
+    private let menu = NSMenu()
     private let configStore = ConfigStore()
     private var config: BellConfig!
     private var preferencesWindowController: PreferencesWindowController?
@@ -140,11 +141,10 @@ final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDe
     private func configureStatusItem() {
         statusItem.isVisible = true
         statusItem.button?.imagePosition = .imageOnly
-        let quickToggle = NSClickGestureRecognizer(target: self, action: #selector(toggleEnabled))
-        quickToggle.delegate = self
-        statusItem.button?.addGestureRecognizer(quickToggle)
+        statusItem.button?.target = self
+        statusItem.button?.action = #selector(statusItemClicked)
+        statusItem.button?.sendAction(on: [.leftMouseDown, .rightMouseDown])
 
-        let menu = NSMenu()
         let enabledMenuItem = NSMenuItem(title: "", action: #selector(toggleEnabled), keyEquivalent: "")
         enabledMenuItem.target = self
         self.enabledMenuItem = enabledMenuItem
@@ -153,14 +153,11 @@ final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDe
         menu.addItem(NSMenuItem.separator())
         menu.addItem(NSMenuItem(title: "Quit", action: #selector(quit), keyEquivalent: "q"))
         menu.items.forEach { $0.target = self }
-        statusItem.menu = menu
         refreshStatusUI()
     }
 
-    // Decline ordinary clicks on mouse-down so AppKit can track the menu immediately.
-    func gestureRecognizer(_ gestureRecognizer: NSGestureRecognizer, shouldAttemptToRecognizeWith event: NSEvent) -> Bool {
-        event.type == .leftMouseDown &&
-            event.modifierFlags.intersection([.option, .command, .control, .shift, .function]) == .option
+    @objc private func statusItemClicked() {
+        StatusItemClick.handle(statusItem, menu: menu, toggle: toggleEnabled)
     }
 
     // MARK: - Menu actions

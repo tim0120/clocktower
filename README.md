@@ -2,7 +2,7 @@
 
 Clocktower chimes at regular intervals and shows the time in a macOS notification. Choose the sound, set the interval, and schedule quiet hours from the menu bar.
 
-**[Download for Mac (DMG)](https://github.com/tim0120/clocktower/releases/download/v1.0.0/Clocktower-1.0.0-universal.dmg)** · [ZIP](https://github.com/tim0120/clocktower/releases/download/v1.0.0/Clocktower-1.0.0-universal.zip) · [Release notes and checksums](https://github.com/tim0120/clocktower/releases/latest)
+**[Download for Mac (DMG)](https://github.com/tim0120/clocktower/releases/download/v1.0.1/Clocktower-1.0.1-universal.dmg)** · [ZIP](https://github.com/tim0120/clocktower/releases/download/v1.0.1/Clocktower-1.0.1-universal.zip) · [Release notes and checksums](https://github.com/tim0120/clocktower/releases/latest)
 
 macOS 13 Ventura or later · Apple Silicon and Intel · [MIT license](LICENSE)
 
