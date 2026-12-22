@@ -14,6 +14,10 @@ final class ConfigStore {
         self.lockURL = directoryURL.appendingPathComponent("clocktower.lock")
         self.logURL = directoryURL.appendingPathComponent("clocktower.log")
 
+        #if CLOCKTOWER_STANDALONE
+        // The standalone download stores settings in its own sandbox.
+        self.configURL = legacyConfigURL
+        #else
         // The config lives in the app group container so the Control Center
         // extension (sandboxed) and the app can both read and write it.
         if let group = FileManager.default.containerURL(
@@ -23,6 +27,7 @@ final class ConfigStore {
         } else {
             self.configURL = legacyConfigURL
         }
+        #endif
     }
 
     func load() -> BellConfig {

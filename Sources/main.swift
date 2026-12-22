@@ -1,5 +1,15 @@
 import AppKit
 
+// Let packaging checks load the actual bundle without starting a second
+// menu bar app, acquiring the lock or requesting notification access.
+if CommandLine.arguments.dropFirst().elementsEqual(["--version"]) {
+    guard let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String else {
+        exit(1)
+    }
+    print("Clocktower \(version)")
+    exit(0)
+}
+
 let singletonStore = ConfigStore()
 let singleton = ProcessSingleton()
 

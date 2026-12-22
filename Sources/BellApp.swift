@@ -1,7 +1,9 @@
 import AppKit
 import CoreGraphics
 import UserNotifications
+#if !CLOCKTOWER_STANDALONE
 import WidgetKit
+#endif
 
 @MainActor
 final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate, NSGestureRecognizerDelegate {
@@ -225,9 +227,11 @@ final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDe
     }
 
     private func reloadControlWidgets() {
+        #if !CLOCKTOWER_STANDALONE
         if #available(macOS 26.0, *) {
             ControlCenter.shared.reloadControls(ofKind: ClocktowerIntegration.controlKind)
         }
+        #endif
     }
 
     @objc private func quit() {

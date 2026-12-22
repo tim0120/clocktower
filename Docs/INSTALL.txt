@@ -1,0 +1,31 @@
+Clocktower for Mac
+https://github.com/tim0120/clocktower
+
+Requires macOS 13 Ventura or later on Apple Silicon or Intel.
+
+INSTALL
+
+1. Drag Clocktower.app into Applications. If you downloaded the ZIP, open it
+   first. Quit any older copy before replacing it.
+2. Open Clocktower from Applications. Look for a small tower in the menu bar.
+3. Allow notifications when macOS asks. In the tower menu, open Preferences
+   and choose Send Test Bell while chimes are on and outside quiet hours.
+
+This release is ad hoc signed and has not been notarized by Apple. If macOS
+cannot verify the developer, review Apple's first-launch guidance and proceed
+only if you trust the download.
+https://support.apple.com/en-us/102445
+
+USE
+
+Click the tower to open the menu. Option-click to turn chimes on or off.
+A clock means chimes are on. A crescent means quiet hours. Pause bars mean
+chimes are off. Hover over the tower to see when quiet hours end.
+
+Clocktower starts with a chime every 30 minutes. Set the interval, sound and
+quiet hours in Preferences. To open it at login, add Clocktower to Login Items
+in System Settings under General.
+
+The download runs as a standalone menu bar app. It does not install the
+optional Control Center extension. If you used a source build, check your
+preferences and login items after switching.

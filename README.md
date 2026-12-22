@@ -2,7 +2,9 @@
 
 Clocktower chimes at regular intervals and shows the time in a macOS notification. Choose the sound, set the interval, and schedule quiet hours from the menu bar.
 
-[Install](#install) · [Configure](#configuration) · [Report an issue](https://github.com/tim0120/clocktower/issues) · [MIT license](LICENSE)
+**[Download for Mac (DMG)](https://github.com/tim0120/clocktower/releases/download/v1.0.0/Clocktower-1.0.0-universal.dmg)** · [ZIP](https://github.com/tim0120/clocktower/releases/download/v1.0.0/Clocktower-1.0.0-universal.zip) · [Release notes and checksums](https://github.com/tim0120/clocktower/releases/latest)
+
+macOS 13 Ventura or later · Apple Silicon and Intel · [MIT license](LICENSE)
 
 <img src="Resources/MenuBar.png" alt="A clock face means chimes are on, a crescent means quiet hours, and pause bars mean chimes are off. All three are shown in light and dark menu bars." width="647">
 
@@ -19,56 +21,46 @@ Clocktower chimes at regular intervals and shows the time in a macOS notificatio
 - Body template supports `{{time}}` to include the current time
 - Optional presentation suppression — skip notifications when the frontmost app is Zoom, Teams, Keynote, etc.
 - Preferences window accessible from the menu bar
-- Starts automatically at login
-
-## Requirements
-
-- macOS 13.0+
-- Swift 6.0+ (included with Xcode 16+)
 
 ## Install
 
-```bash
+1. Open the **DMG** and drag **Clocktower** to **Applications**. If you chose the ZIP, unzip it first and move the app to Applications.
+2. Open Clocktower from Applications. Look for the tower in your menu bar and allow notifications when prompted.
+3. Click the tower and choose **Preferences**. Try **Send Test Bell** while chimes are enabled and outside quiet hours.
+
+The download is **ad hoc signed** and **has not been notarized by Apple**. If macOS cannot verify the developer, see [Apple’s first-launch guidance](https://support.apple.com/en-us/102445). Proceed only if you trust the download.
+
+To start Clocktower automatically, [add it to Login Items](https://support.apple.com/guide/mac-help/open-items-automatically-when-you-log-in-mh15189/mac).
+
+The download runs as a standalone menu bar app. It omits the optional Control Center extension. If you’re switching from a source build, quit the old copy first and check your preferences and login items afterward. The two builds can use different settings.
+
+## Build from source
+
+Building requires Swift 6 or later. For a local installation that adds Clocktower to your login items, run the following commands.
+
+```sh
 git clone https://github.com/tim0120/clocktower.git
 cd clocktower
 zsh install.sh
 ```
 
-The install script builds the app and its icon, installs `~/Applications/Clocktower.app`, and adds Clocktower to your login items.
-
-When macOS prompts for notification permissions, allow them for Clocktower.
-
-After install:
-
-1. Open Clocktower from your menu bar.
-2. Open **Preferences** and set your interval, sound, and optional quiet hours.
-3. Use **Send Test Bell** to confirm notifications look right.
+To build the standalone universal DMG, ZIP and `SHA256SUMS.txt` in `dist/` without installing anything, run `zsh scripts/package-release.sh` from the repository root.
 
 ## Uninstall
 
-```bash
-launchctl bootout "gui/$(id -u)" ~/Library/LaunchAgents/com.clocktower.app.plist
-rm ~/Library/LaunchAgents/com.clocktower.app.plist
-rm -rf ~/Applications/Clocktower.app
-rm -rf ~/Library/Application\ Support/Clocktower
-```
+Quit Clocktower, remove it from Login Items if listed, and move Clocktower.app to the Trash. This keeps your settings.
 
 ## Configuration
 
-Configuration is stored at:
+Use **Preferences → Open JSON** to see the active configuration file. After editing it, choose **Reload Config**.
 
+The standalone app stores `config.json`, `clocktower.log` and its single-instance lock in its sandbox.
+
+```text
+~/Library/Containers/com.tim0120.clocktower/Data/Library/Application Support/Clocktower/
 ```
-~/Library/Application Support/Clocktower/config.json
-```
 
-You can edit it directly or use the **Preferences** window from the menu bar icon.
-
-Clocktower stores only local app state:
-
-- `config.json` for settings
-- `clocktower.log` for runtime logs
-- `install.log` for installer runs
-- `clocktower.lock` for single-instance protection
+The source installer can share settings with the Control Center extension through an app group. Use **Preferences → Open Logs** to find the active runtime log for either build.
 
 Default config:
 
@@ -122,19 +114,12 @@ Default config:
 
 Open **Preferences** for **Send Test Bell**, **Open JSON**, **Open Logs**, **Clear Notifications**, and **Reload Config**.
 
-## Notes
-
-- Focus mode exceptions are controlled in **System Settings > Focus** for Clocktower
-- New builds now use a shared lock file in `~/Library/Application Support/Clocktower/clocktower.lock` so only one Clocktower process can run even if multiple app variants exist
-- Runtime logs are written to `~/Library/Application Support/Clocktower/clocktower.log`
-- Installer logs are appended to `~/Library/Application Support/Clocktower/install.log`
-
 ## Troubleshooting
 
-- If reminders stop entirely, check that Clocktower is enabled in the menu bar and that your current time is outside quiet hours.
+- If reminders stop entirely, check that Clocktower is enabled in the menu bar and that your current time is outside quiet hours. Check your Focus settings if notifications are silenced.
 - If notifications do not appear, confirm Clocktower is allowed in **System Settings > Notifications**.
 - If behavior looks wrong after reinstalling, choose **Preferences → Open Logs** and inspect `clocktower.log`.
 
 ## License
 
-MIT
+[MIT](LICENSE) · [Report an issue](https://github.com/tim0120/clocktower/issues)
