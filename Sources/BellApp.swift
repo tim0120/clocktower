@@ -4,8 +4,9 @@ import UserNotifications
 import WidgetKit
 
 @MainActor
-final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
-    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate, NSGestureRecognizerDelegate {
+    private let statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+    private let iconAnimator = ClocktowerIconAnimator()
     private let configStore = ConfigStore()
     private var config: BellConfig!
     private var preferencesWindowController: PreferencesWindowController?
@@ -99,18 +100,15 @@ final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDe
         // else fires at those moments.
         Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
             Task { @MainActor in
-                guard let self, self.statusStateKey() != self.lastStatusState else { return }
+                guard let self, self.statusIcon != self.iconAnimator.target else { return }
                 self.refreshStatusUI()
             }
         }
     }
 
-    private var lastStatusState = ""
-
-    private func statusStateKey() -> String {
-        if !config.isEnabled { return "off" }
-        if config.quietHoursEnabled, isWithinQuietHours(Date()) { return "quiet" }
-        return "on"
+    private var statusIcon: ClocktowerIcon {
+        guard config.isEnabled else { return .off }
+        return config.quietHoursEnabled && isWithinQuietHours(Date()) ? .quiet : .on
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -139,11 +137,10 @@ final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDe
 
     private func configureStatusItem() {
         statusItem.isVisible = true
-        statusItem.length = NSStatusItem.variableLength
-        statusItem.button?.image = makeStatusLogoImage()
-        statusItem.button?.imagePosition = .imageLeading
-        statusItem.button?.title = ""
-        statusItem.button?.toolTip = "Clocktower"
+        statusItem.button?.imagePosition = .imageOnly
+        let quickToggle = NSClickGestureRecognizer(target: self, action: #selector(toggleEnabled))
+        quickToggle.delegate = self
+        statusItem.button?.addGestureRecognizer(quickToggle)
 
         let menu = NSMenu()
         let enabledMenuItem = NSMenuItem(title: "", action: #selector(toggleEnabled), keyEquivalent: "")
@@ -156,6 +153,12 @@ final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDe
         menu.items.forEach { $0.target = self }
         statusItem.menu = menu
         refreshStatusUI()
+    }
+
+    // Decline ordinary clicks on mouse-down so AppKit can track the menu immediately.
+    func gestureRecognizer(_ gestureRecognizer: NSGestureRecognizer, shouldAttemptToRecognizeWith event: NSEvent) -> Bool {
+        event.type == .leftMouseDown &&
+            event.modifierFlags.intersection([.option, .command, .control, .shift, .function]) == .option
     }
 
     // MARK: - Menu actions
@@ -584,118 +587,34 @@ final class BellApp: NSObject, NSApplicationDelegate, UNUserNotificationCenterDe
     }
 
     private func refreshStatusUI() {
-        lastStatusState = statusStateKey()
+        let icon = statusIcon
         enabledMenuItem?.title = config.isEnabled ? "Disable Clocktower" : "Enable Clocktower"
 
-        if !config.isEnabled {
-            statusItem.button?.image = makeStatusLogoImage(face: .none)
-            statusItem.button?.imagePosition = .imageLeading
-            statusItem.button?.title = ""
-            statusItem.button?.toolTip = "Clocktower Paused"
-            logAsync("status refreshed symbol=clocktower-logo-empty enabled=\(config.isEnabled)")
-            return
-        } else if config.quietHoursEnabled, isWithinQuietHours(Date()) {
-            // Quiet hours: tower with a handless clock face.
-            statusItem.button?.image = makeStatusLogoImage(face: .moon)
-            statusItem.button?.imagePosition = .imageLeading
-            statusItem.button?.title = ""
-            statusItem.button?.toolTip = "Clocktower Quiet"
-            logAsync("status refreshed symbol=clocktower-logo-quiet enabled=\(config.isEnabled)")
-            return
+        let label: String
+        switch icon {
+        case .on:
+            label = "Chimes on"
+        case .off:
+            label = "Chimes off"
+        case .quiet:
+            let end = normalizedMinutes(config.quietHoursEndMinutes)
+            if normalizedMinutes(config.quietHoursStartMinutes) == end {
+                label = "Quiet hours all day"
+            } else {
+                let time = DateComponents(calendar: .current, hour: end / 60, minute: end % 60).date
+                label = time.map { "Quiet hours until \($0.formatted(date: .omitted, time: .shortened))" } ?? "Quiet hours"
+            }
         }
 
-        statusItem.button?.image = makeStatusLogoImage()
-        statusItem.button?.imagePosition = .imageLeading
-        statusItem.button?.title = ""
-        statusItem.button?.toolTip = "Clocktower"
-        logAsync("status refreshed symbol=clocktower-logo enabled=\(config.isEnabled)")
-    }
-
-    private enum StatusFace {
-        case clock  // enabled: clock face with hands
-        case moon   // quiet hours: crescent moon
-        case none   // disabled: empty tower
-    }
-
-    private func makeStatusLogoImage(face: StatusFace = .clock) -> NSImage {
-        let image = NSImage(size: NSSize(width: 18, height: 18))
-        image.lockFocus()
-
-        NSColor.black.setStroke()
-
-        // Tower drawn as one open-bottom outline (walls flowing into the gable)
-        // so every joint is a clean miter and the weight is uniform throughout.
-        // The body is a square (2*half x 2*half in centerlines) topped by an
-        // equilateral roof, with a beam across the eaves connecting the two.
-        let strokeW: CGFloat = 1.45
-        let cx: CGFloat = 9
-        let half: CGFloat = 4.05
-        let left: CGFloat = cx - half
-        let right: CGFloat = cx + half
-        let bottom: CGFloat = 1.3
-        let eaves: CGFloat = bottom + 2 * half
-        let apex: CGFloat = eaves + half * 1.732
-        let faceCenterY: CGFloat = (bottom + eaves) / 2
-
-        // The moon is drawn before the tower strokes because its crescent is
-        // made by punching out alpha, which would erase overlapping ink.
-        if face == .moon {
-            NSColor.black.setFill()
-            let d: CGFloat = 4.9
-            NSBezierPath(ovalIn: NSRect(x: cx - d / 2, y: faceCenterY - d / 2, width: d, height: d)).fill()
-            NSGraphicsContext.current?.compositingOperation = .destinationOut
-            NSBezierPath(ovalIn: NSRect(x: cx - d / 2 + 1.5, y: faceCenterY - d / 2 + 1.0, width: d, height: d)).fill()
-            NSGraphicsContext.current?.compositingOperation = .sourceOver
+        let title = "Clocktower — \(label)"
+        if let button = statusItem.button {
+            iconAnimator.show(icon, on: button)
+            let hint = config.isEnabled ? "Option-click to disable Clocktower." : "Option-click to enable Clocktower."
+            button.toolTip = title + "\n" + hint
+            button.setAccessibilityLabel(title)
+            button.setAccessibilityHelp(hint)
         }
-
-        let tower = NSBezierPath()
-        tower.move(to: NSPoint(x: left, y: bottom))
-        tower.line(to: NSPoint(x: left, y: eaves))
-        tower.line(to: NSPoint(x: cx, y: apex))
-        tower.line(to: NSPoint(x: right, y: eaves))
-        tower.line(to: NSPoint(x: right, y: bottom))
-        tower.lineWidth = strokeW
-        tower.lineCapStyle = .butt
-        tower.lineJoinStyle = .miter
-        tower.stroke()
-
-        let beam = NSBezierPath()
-        beam.move(to: NSPoint(x: left, y: eaves))
-        beam.line(to: NSPoint(x: right, y: eaves))
-        beam.lineWidth = strokeW
-        beam.lineCapStyle = .butt
-        beam.stroke()
-
-        guard face == .clock else {
-            image.unlockFocus()
-            image.isTemplate = true
-            return image
-        }
-
-        let clockCenterY = faceCenterY
-        let clockDiameter: CGFloat = 4.7
-        let clockRect = NSRect(
-            x: cx - clockDiameter / 2,
-            y: clockCenterY - clockDiameter / 2,
-            width: clockDiameter,
-            height: clockDiameter
-        )
-        let clock = NSBezierPath(ovalIn: clockRect)
-        clock.lineWidth = 0.85
-        clock.stroke()
-
-        let hands = NSBezierPath()
-        hands.move(to: NSPoint(x: cx, y: clockCenterY + 1.3))
-        hands.line(to: NSPoint(x: cx, y: clockCenterY))
-        hands.line(to: NSPoint(x: cx + 1.2, y: clockCenterY))
-        hands.lineWidth = 0.65
-        hands.lineCapStyle = .butt
-        hands.lineJoinStyle = .miter
-        hands.stroke()
-
-        image.unlockFocus()
-        image.isTemplate = true
-        return image
+        logAsync("status refreshed symbol=clocktower-\(icon.rawValue) enabled=\(config.isEnabled)")
     }
 
     private func isLikelyPresenting() -> Bool {

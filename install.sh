@@ -67,7 +67,9 @@ build_controls_extension() {
 log "install start root=$ROOT_DIR app=$APP_DIR"
 swift build -c release
 rm -rf "$ICONSET_DIR" "$ROOT_DIR/.build/AppIcon.icns"
-/usr/bin/swift "$ROOT_DIR/scripts/generate_icon.swift" "$ICONSET_DIR"
+/usr/bin/swiftc -parse-as-library "$ROOT_DIR/Sources/ClocktowerIcon.swift" \
+    "$ROOT_DIR/scripts/generate_icon.swift" -o "$ROOT_DIR/.build/GenerateClocktowerIcon"
+"$ROOT_DIR/.build/GenerateClocktowerIcon" "$ICONSET_DIR"
 /usr/bin/iconutil -c icns "$ICONSET_DIR" -o "$ROOT_DIR/.build/AppIcon.icns"
 
 mkdir -p "$MACOS_DIR" "$RESOURCES_DIR"

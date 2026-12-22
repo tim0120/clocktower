@@ -1,13 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Clocktower logo mock">
-  <rect width="256" height="256" fill="none"/>
-  <g fill="#111111">
-    <path d="M88 96 L128 48 L168 96 H160 L128 58 L96 96 Z"/>
-    <rect x="88" y="96" width="80" height="6"/>
-    <rect x="88" y="96" width="6" height="112"/>
-    <rect x="162" y="96" width="6" height="112"/>
-  </g>
-  <g fill="none" stroke="#111111" stroke-width="4" stroke-linecap="butt" stroke-linejoin="miter">
-    <circle cx="128" cy="133" r="18"/>
-    <path d="M128 121 V133 H140"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 18 18" fill="currentColor" role="img">
+  <title>Clocktower — Chimes on</title>
+  <style>svg { color: #182534 } @media (prefers-color-scheme: dark) { svg { color: #ffca78 } }</style>
+  <path fill-rule="evenodd" d="M2 15.5V7Q2 5.85 2.85 5.25L8 1Q9 .25 10 1L15.15 5.25Q16 5.85 16 7V15.5H16.25A.75 .75 0 0 1 16.25 17H1.75A.75 .75 0 0 1 1.75 15.5ZM4 10a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z"/>
+  <path d="M9 7V10L11.5 11.5" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>

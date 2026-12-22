@@ -1,19 +1,25 @@
-# Clocktower
+# <img src="Resources/AppIcon.png" alt="Gold clock tower" width="72" height="72" align="middle"> Clocktower
 
-A small native macOS menu bar app that sends timed reminders at regular intervals.
+Clocktower chimes at regular intervals and shows the time in a macOS notification. Choose the sound, set the interval, and schedule quiet hours from the menu bar.
+
+[Install](#install) · [Configure](#configuration) · [Report an issue](https://github.com/tim0120/clocktower/issues) · [MIT license](LICENSE)
+
+<img src="Resources/MenuBar.png" alt="A clock face means chimes are on, a crescent means quiet hours, and pause bars mean chimes are off. All three are shown in light and dark menu bars." width="647">
+
+**Option-click** the tower to turn chimes on or off. Click normally to open the menu. During quiet hours, hover to see when chimes will resume.
 
 ## Features
 
 - Lives in the menu bar — no dock icon, no windows in the way
 - Sends local notifications with configurable title, body, sound, and interval
-- Global on/off control from the menu bar and preferences
-- Quiet hours support so reminders stay off during a daily time range
+- Enabling chimes during quiet hours keeps them silent until quiet hours end
+- The tower changes between a clock, crescent, and pause bars. With Reduce Motion enabled, it switches instantly.
 - Optional weekday work-window catch-up summaries when you return to your Mac
 - Defaults to every 30 minutes with a system sound
 - Body template supports `{{time}}` to include the current time
 - Optional presentation suppression — skip notifications when the frontmost app is Zoom, Teams, Keynote, etc.
 - Preferences window accessible from the menu bar
-- Installs a LaunchAgent so it starts automatically at login
+- Starts automatically at login
 
 ## Requirements
 
@@ -25,11 +31,10 @@ A small native macOS menu bar app that sends timed reminders at regular interval
 ```bash
 git clone https://github.com/tim0120/clocktower.git
 cd clocktower
-chmod +x install.sh
-./install.sh
+zsh install.sh
 ```
 
-The install script builds the app, creates `~/Applications/Clocktower.app`, generates an app icon, and registers a LaunchAgent to start it at login.
+The install script builds the app and its icon, installs `~/Applications/Clocktower.app`, and adds Clocktower to your login items.
 
 When macOS prompts for notification permissions, allow them for Clocktower.
 
@@ -107,18 +112,15 @@ Default config:
 | `awayCatchUpEndMinutes` | Minutes after midnight when away catch-up stops |
 | `awayCatchUpWeekdays` | Calendar weekdays where away catch-up is active (`1 = Sunday`, `7 = Saturday`) |
 
-## Menu Bar Commands
+## Menu bar commands
 
-| Command | Shortcut | Description |
-|---------|----------|-------------|
-| Enable/Disable Clocktower | - | Turn reminders on or off immediately |
-| Preferences | `,` | Open the preferences window |
-| Send Test Bell | `t` | Send a test notification immediately |
-| Open Config | `o` | Open config.json in your default editor |
-| Open Logs | `l` | Open the Clocktower runtime log |
-| Clear Notifications | `k` | Remove pending and delivered Clocktower notifications |
-| Reload Config | `r` | Reload config from disk |
-| Quit | `q` | Quit Clocktower |
+| Command | Shortcut |
+|---------|----------|
+| Enable or disable Clocktower | Option-click the tower |
+| Preferences | ⌘, with the menu open |
+| Quit | ⌘Q with the menu open |
+
+Open **Preferences** for **Send Test Bell**, **Open JSON**, **Open Logs**, **Clear Notifications**, and **Reload Config**.
 
 ## Notes
 
@@ -131,7 +133,7 @@ Default config:
 
 - If reminders stop entirely, check that Clocktower is enabled in the menu bar and that your current time is outside quiet hours.
 - If notifications do not appear, confirm Clocktower is allowed in **System Settings > Notifications**.
-- If behavior looks wrong after reinstalling, open **Open Logs** from the menu bar and inspect `clocktower.log`.
+- If behavior looks wrong after reinstalling, choose **Preferences → Open Logs** and inspect `clocktower.log`.
 
 ## License
 
